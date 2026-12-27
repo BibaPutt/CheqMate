@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/icon.svg" width="112" alt="CheqMate icon — a white coffee mug with a sparkle on an orange tile">
+<img src="docs/icon.svg" width="84" alt="CheqMate icon — a white chess piece with a sparkle on an orange tile">
 
 # CheqMate
 
@@ -39,23 +39,14 @@ CheqMate is two pieces that work as one:
 It was built for campus assignments and lab reports, where submissions are a mix of typed PDFs, `.docx` files and photographed handwritten pages — and where the professor still wants the last word.
 
 ```mermaid
-flowchart LR
-    Student["Student submits in Moodle"]
-    Plugin["cheqmate_plugin<br/>assign submission plugin"]
-    Engine["CheqMate engine (FastAPI)<br/>/analyze · global sources · reports"]
-    Proc["processor.py<br/>PyMuPDF · python-docx · Tesseract OCR"]
-    Det["detector.py<br/>shingles · peer + source similarity"]
-    AI["ai_detector.py<br/>heuristics + TF-IDF model"]
-    DB[("cheqmate.db<br/>fingerprints · cached results")]
-    Teacher["Teacher review<br/>summary · highlighted PDF report"]
-
-    Student --> Plugin
-    Plugin -- "POST /analyze" --> Engine
-    Engine --> Proc --> Det --> DB
-    Engine --> AI
-    Det --> Engine
-    Engine -- "scores · matches · grading" --> Plugin
-    Plugin --> Teacher
+flowchart TD
+    Student["Student submits in Moodle"] --> Plugin["cheqmate_plugin<br/>assignment submission plugin"]
+    Plugin -->|"POST /analyze"| Engine["CheqMate engine (FastAPI)<br/>processor · detector · ai_detector"]
+    Engine --> Det["detector.py<br/>5-word shingles · similarity"]
+    Engine --> AI["ai_detector.py<br/>heuristics + TF-IDF model"]
+    Engine --> DB[("cheqmate.db<br/>fingerprints · cache")]
+    Engine -->|"scores · matches · grading"| Plugin
+    Plugin --> Teacher["Teacher review<br/>highlighted PDF report"]
 ```
 
 ## What it is not
@@ -288,9 +279,14 @@ CheqMate is in use for campus assignments and labs. Things worth knowing before 
 - **One result per submission.** Every file is analysed, but the stored result is the last one that completes — not a combined score across files.
 - **In Docker, paths must line up.** The engine only translates Moodle dataroot paths when `/moodledata` exists in its container.
 
+## Contributors
+
+- [Arshdeep Singh (BibaPutt)](https://github.com/BibaPutt) — author and maintainer
+- [Vansh Jindam (Vansh940)](https://github.com/Vansh940) — contributor
+
 ## Credits
 
-Built by [Arshdeep Singh (BibaPutt)](https://github.com/BibaPutt).
+Built by [Arshdeep Singh (BibaPutt)](https://github.com/BibaPutt), with contributions from [Vansh (Vansh940)](https://github.com/Vansh940).
 
 CheqMate stands on Moodle's assignment subplugin API, FastAPI, PyMuPDF, python-docx, Tesseract OCR, OpenCV and scikit-learn. Moodle is a trademark of Moodle Pty Ltd; CheqMate is an independent plugin and is not affiliated with or endorsed by Moodle.
 
